@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şevval ve Yağız'ın Doğum Günü</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: linear-gradient(to bottom, #87ceeb 0%, #ffffff 100%); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #ui { position: absolute; top: 20px; left: 20px; color: #333; pointer-events: none; }
+        #message { 
+            position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); 
+            background: rgba(0, 0, 0, 0.85); color: #ffd700; padding: 20px 40px; 
+            border-radius: 20px; display: none; border: 3px solid #ffd700; 
+            font-size: 24px; text-align: center; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>Şevval & Yağız'ın Doğum Günü</h1>
+        <p>W-A-S-D tuşları ile hareket et, NPC'ye yaklaş!</p>
+    </div>
+    <div id="message">"Hoş geldiniz! Bugün Şevval ve Yağız için harika bir gün, hadi eğlenelim!"</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // 1. Sahne ve Renderer
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        // 2. Zemin (Çim yeşili)
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({color: 0x32cd32}));
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // 3. Oyuncu (Kırmızı-Turuncu küp)
+        const player = new THREE.Mesh(new THREE.BoxGeometry(2, 4, 2), new THREE.MeshStandardMaterial({color: 0xff4500}));
+        player.position.y = 2;
+        player.castShadow = true;
+        scene.add(player);
+
+        // 4. Parti Sorumlusu (Mor NPC)
+        const npc = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 3), new THREE.MeshStandardMaterial({color: 0x9400d3}));
+        npc.position.set(15, 3, -15);
+        scene.add(npc);
+
+        // 5. Işıklandırma
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        dirLight.position.set(20, 50, 20);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        camera.position.set(0, 15, 35);
+        camera.lookAt(0, 0, 0);
+
+        // 6. Oyun Döngüsü
+        function animate() {
+            requestAnimationFrame(animate);
+            // NPC hareketleri
+            npc.rotation.y += 0.02;
+            npc.position.y = 3 + Math.sin(Date.now() * 0.003) * 1.5;
+            
+            // Diyalog kontrolü
+            const dist = player.position.distanceTo(npc.position);
+            document.getElementById('message').style.display = (dist < 15) ? "block" : "none";
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 7. Kontroller
+        window.addEventListener('keydown', (e) => {
+            const speed = 1.5;
+            if(e.key === 'w') player.position.z -= speed;
+            if(e.key === 's') player.position.z += speed;
+            if(e.key === 'a') player.position.x -= speed;
+            if(e.key === 'd') player.position.x += speed;
+            
+            camera.position.x = player.position.x;
+            camera.position.z = player.position.z + 35;
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🎂 Yağız & Şevval Doğum Günü!</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { overflow:hidden; background:#87CEEB; }
+canvas { display:block; width:100vw; height:100vh; touch-action:none; }
+#ui { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:10; }
+#crosshair { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:20px; height:20px; pointer-events:none; }
+#crosshair::before, #crosshair::after { content:''; position:absolute; background:rgba(255,255,255,0.8); }
+#crosshair::before { width:2px; height:100%; left:49%; top:0; }
+#crosshair::after { width:100%; height:2px; top:49%; left:0; }
+#joystick-zone { position:fixed; bottom:40px; left:40px; width:140px; height:140px; background:rgba(255,255,255,0.12); border:3px solid rgba(255,255,255,0.35); border-radius:50%; touch-action:none; pointer-events:all; z-index:20; }
+#joystick-knob { position:absolute; width:58px; height:58px; background:rgba(255,255,255,0.65); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); box-shadow:0 2px 12px rgba(0,0,0,0.3); }
+#jump-btn { position:fixed; bottom:50px; right:40px; width:70px; height:70px; background:rgba(255,220,50,0.75); border:3px solid rgba(255,255,255,0.5); border-radius:50%; color:#333; font-size:28px; display:flex; align-items:center; justify-content:center; pointer-events:all; z-index:20; user-select:none; touch-action:none; box-shadow:0 4px 15px rgba(0,0,0,0.3); }
+#look-zone { position:fixed; right:0; top:0; width:55%; height:100%; touch-action:none; pointer-events:all; z-index:15; }
+#dialog { position:fixed; bottom:200px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); color:#fff; padding:18px 24px; border-radius:16px; max-width:320px; width:90%; font-size:15px; line-height:1.5; border:2px solid #FFD700; display:none; z-index:30; text-align:center; pointer-events:all; }
+#dialog .npc-name { color:#FFD700; font-weight:bold; font-size:12px; margin-bottom:6px; letter-spacing:1px; }
+#dialog-close { margin-top:12px; background:#FFD700; color:#000; border:none; padding:8px 22px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:14px; pointer-events:all; }
+#hint { position:fixed; bottom:190px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#FFD700; padding:8px 20px; border-radius:20px; font-size:14px; display:none; z-index:20; pointer-events:none; }
+#hud { position:fixed; top:14px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.5); color:#fff; padding:7px 20px; border-radius:20px; font-size:13px; text-align:center; z-index:20; pointer-events:none; border:1px solid rgba(255,215,0,0.4); }
+.cf { position:fixed; top:-12px; border-radius:2px; animation:fall linear infinite; pointer-events:none; z-index:5; }
+@keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="crosshair"></div>
+  <div id="hud">🎉 Yağız & Şevval'in Doğum Günü Dünyası 🎂</div>
+  <div id="joystick-zone"><div id="joystick-knob"></div></div>
+  <div id="jump-btn">⬆</div>
+  <div id="look-zone"></div>
+  <div id="hint">💬 Konuş</div>
+  <div id="dialog">
+    <div class="npc-name">🎩 PARTİ SORUMLUSU</div>
+    <div id="dialog-text"></div>
+    <button id="dialog-close">Tamam ✓</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
+scene.fog = new THREE.Fog(0x87CEEB, 80, 220);
+const cam = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 500);
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const sun = new THREE.DirectionalLight(0xFFF5E0, 1.1);
+sun.position.set(60,100,40); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=sun.shadow.camera.bottom=-120;
+sun.shadow.camera.right=sun.shadow.camera.top=120;
+sun.shadow.camera.far=350;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x87CEEB,0x4a7c3f,0.35));
+
+const colliders=[];
+function addCollider(cx,cz,w,d){colliders.push({minX:cx-w/2,maxX:cx+w/2,minZ:cz-d/2,maxZ:cz+d/2});}
+
+const M=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;};
+const box=(w,h,d,col,x,y,z)=>{const m=M(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);return m;};
+const sph=(r,col,x,y,z,em=0)=>{const m=M(new THREE.SphereGeometry(r,10,10),new THREE.MeshLambertMaterial({color:col,emissive:em}));m.position.set(x,y,z);return m;};
+const cyl=(rt,rb,h,col,x,y,z)=>{const m=M(new THREE.CylinderGeometry(rt,rb,h,12),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);return m;};
+const cone=(r,h,col,x,y,z)=>{const m=M(new THREE.ConeGeometry(r,h,8),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);return m;};
+
+function textPlane(text,x,y,z,w,h,ry=0,bg='#FFD700',fg='#000'){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256);
+  ctx.fillStyle=fg;ctx.font='bold 52px Arial';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(text,512,128);
+  const tex=new THREE.CanvasTexture(cv);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true}));
+  m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m;
+}
+
+// ZEMIN
+const ground=M(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:0x4CAF50}));
+ground.rotation.x=-Math.PI/2;
+
+// YOLLAR
+const roadMat=new THREE.MeshLambertMaterial({color:0x616161});
+[new THREE.BoxGeometry(9,0.05,300),new THREE.BoxGeometry(300,0.05,9)].forEach((g,i)=>{
+  const r=M(g,roadMat);r.position.set(0,0.01,0);if(i===1)r.rotation.y=0;
+});
+
+// AĞAÇ
+function tree(x,z,s=1){
+  cyl(0.22*s,0.3*s,1.6*s,0x5D4037,x,0.8*s,z);
+  sph(1.1*s,0x388E3C,x,2.3*s,z);
+  sph(0.8*s,0x2E7D32,x+0.5*s,1.9*s,z+0.3*s);
+  sph(0.8*s,0x43A047,x-0.4*s,2.0*s,z-0.3*s);
+}
+
+// BALON
+const bcols=[0xFF4081,0xFFEB3B,0x7C4DFF,0xFF6D00,0x00BCD4,0xFF5252];
+function balloon(x,y,z,i=0){
+  sph(0.42,bcols[i%bcols.length],x,y,z);
+  cyl(0.025,0.025,1.3,0x795548,x,y-1.05,z);
+}
+
+// BÜYÜK PASTA
+function makeCake(x,y,z){
+  // 3 kat
+  cyl(2.2,2.2,1.2,0xF8BBD9,x,y+0.6,z);
+  cyl(1.6,1.6,1.0,0xFCE4EC,x,y+1.7,z);
+  cyl(1.0,1.0,0.8,0xF48FB1,x,y+2.6,z);
+  // Krema süsler alt kat
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;sph(0.18,0xFFFFFF,x+Math.cos(a)*2.1,y+1.25,z+Math.sin(a)*2.1);}
+  // Krema süsler orta kat
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;sph(0.14,0xFFFFFF,x+Math.cos(a)*1.55,y+2.22,z+Math.sin(a)*1.55);}
+  // Krema süsler üst kat
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;sph(0.11,0xFFFFFF,x+Math.cos(a)*0.95,y+3.02,z+Math.sin(a)*0.95);}
+  // Mumlar
+  const mc=[0xFF4081,0xFFEB3B,0x7C4DFF,0xFF6D00,0x00BCD4,0xFF5252,0x4CAF50,0xE91E63];
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const cx=x+Math.cos(a)*0.55,cz=z+Math.sin(a)*0.55;
+    cyl(0.07,0.07,0.5,mc[i],cx,y+3.25,cz);
+    sph(0.1,0xFFD700,cx,y+3.55,cz,0xFFAA00);
+  }
+  cyl(0.07,0.07,0.5,0xFF4081,x,y+3.25,z);
+  sph(0.1,0xFFD700,x,y+3.55,z,0xFFAA00);
+  // Yazı
+  textPlane('🎂 Mutlu Yıllar Yağız & Şevval! 🎂',x,y+4.4,z,5,0.7,0,'#FF4081','#fff');
+}
+
+// DOĞUM GÜNÜ EVİ
+function birthdayHouse(bx,bz){
+  box(13,0.3,11,0xDDDDDD,bx,0.15,bz);
+  box(13,0.25,11,0xE8C97A,bx,0.42,bz);
+  // Ön duvar - kapı boşluğu var (x=bx, genişlik 2)
+  box(4.5,4.2,0.3,0xF5F5F5,bx-4.25,2.4,bz-5.5);
+  box(4.5,4.2,0.3,0xF5F5F5,bx+4.25,2.4,bz-5.5);
+  box(4.0,1.6,0.3,0xF5F5F5,bx,3.65,bz-5.5);
+  // Diğer duvarlar
+  box(13,4.2,0.3,0xF5F5F5,bx,2.4,bz+5.5);
+  box(0.3,4.2,11,0xF5F5F5,bx-6.5,2.4,bz);
+  box(0.3,4.2,11,0xF5F5F5,bx+6.5,2.4,bz);
+  // Kapı çerçevesi
+  box(2.1,0.2,0.2,0x8B4513,bx,2.75,bz-5.45);
+  box(0.2,2.8,0.2,0x8B4513,bx-1.0,1.4,bz-5.45);
+  box(0.2,2.8,0.2,0x8B4513,bx+1.0,1.4,bz-5.45);
+  // Çatı
+  for(let i=0;i<5;i++) box(15,0.35,2.2,0x8B0000,bx,4.7,bz-4.4+i*2.2);
+  // Pencereler
+  box(2,1.6,0.15,0x4FC3F7,bx-3.2,2.6,bz-5.55);
+  box(2,1.6,0.15,0x4FC3F7,bx+3.2,2.6,bz-5.55);
+  // Mobilyalar
+  box(2.2,0.12,1.4,0x90CAF9,bx-3.5,1.52,bz+3);
+  box(2.8,1.1,1.6,0x1565C0,bx+3.5,0.85,bz+3);
+  box(2.8,1.9,0.4,0x1565C0,bx+3.5,1.05,bz+2.4);
+  // BÜYÜK PASTA evin tam ortasına
+  makeCake(bx, 0.42, bz);
+  // Balonlar içeride
+  for(let i=0;i<7;i++) balloon(bx-4.5+i*1.5,3.9,bz+5,i);
+  // Balonlar dışarıda
+  for(let i=0;i<9;i++) balloon(bx-5.5+i*1.4,3.2+Math.sin(i)*0.3,bz-7,i);
+  textPlane('🎂 DOĞUM GÜNÜ PARTİSİ! 🎂',bx,3.8,bz-5.65,5.5,0.9);
+  // Collider - kapı hariç
+  addCollider(bx-4.25,bz-5.5,4.5,0.6);
+  addCollider(bx+4.25,bz-5.5,4.5,0.6);
+  addCollider(bx,bz+5.5,13,0.6);
+  addCollider(bx-6.5,bz,0.6,11);
+  addCollider(bx+6.5,bz,0.6,11);
+}
+
+// ŞEHİR BİNASI
+function cityBuilding(bx,bz){
+  box(9,44,9,0x1565C0,bx-5.5,22,bz);
+  box(9,38,9,0x1565C0,bx+5.5,19,bz);
+  box(8.5,43,8.5,0x4FC3F7,bx-5.5,22,bz);
+  box(8.5,37,8.5,0x4FC3F7,bx+5.5,19,bz);
+  textPlane('🎉 DOĞUM GÜNÜN KUTLU OLSUN! 🎉',bx,20,bz-5.1,14,1.5);
+  textPlane('Yağız & Şevval 🎂',bx,17,bz-5.1,11,1.2);
+  const lc=[0xFF4081,0xFFEB3B,0x7C4DFF,0xFF6D00];
+  for(let i=0;i<12;i++) sph(0.28,lc[i%4],bx-9+Math.random()*18,5+Math.random()*30,bz-5.2,lc[i%4]);
+  addCollider(bx-5.5,bz,9,9);
+  addCollider(bx+5.5,bz,9,9);
+}
+
+// KÜÇÜK EV
+function smallHouse(x,z,wallCol=0xFFF9C4,roofCol=0xE91E63){
+  box(6,3,5,wallCol,x,1.5,z);
+  cone(4,2.8,roofCol,x,3.55,z);
+  box(0.9,1.6,0.12,0x8B4513,x,0.9,z-2.56);
+  box(1.2,0.9,0.12,0x4FC3F7,x+1.5,1.9,z-2.56);
+  addCollider(x,z,6,5);
+}
+
+// NPC
+const NPC_POS={x:3.2,z:-13.5};
+function makeNPC(x,z){
+  box(0.65,1.05,0.42,0x1976D2,x,1.22,z);
+  sph(0.36,0xFFCC80,x,2.08,z);
+  cone(0.3,0.72,0xFFD700,x,2.65,z);
+  sph(0.1,0xFF4081,x,3.06,z);
+  box(0.85,0.15,0.17,0x1976D2,x-0.6,1.55,z);
+  box(0.85,0.15,0.17,0x1976D2,x+0.6,1.55,z);
+  box(0.22,0.85,0.22,0x37474F,x-0.19,0.42,z);
+  box(0.22,0.85,0.22,0x37474F,x+0.19,0.42,z);
+  textPlane('Parti Sorumlusu',x,3.55,z,2.8,0.5);
+}
+
+function person(x,z,bodyCol){
+  box(0.52,0.95,0.38,bodyCol,x,1.17,z);
+  sph(0.31,0xFFCC80,x,1.98,z);
+  box(0.22,0.8,0.22,0x37474F,x-0.17,0.42,z);
+  box(0.22,0.8,0.22,0x37474F,x+0.17,0.42,z);
+}
+
+// DÜNYAYI İNŞA ET
+birthdayHouse(0,-22);
+makeNPC(NPC_POS.x,NPC_POS.z);
+cityBuilding(55,-22);
+
+[[-22,-14,0xFFF9C4,0xE91E63],[-32,-4,0xE3F2FD,0x9C27B0],[-16,6,0xF3E5F5,0xFF5722],
+ [22,-11,0xE8F5E9,0x2196F3],[26,6,0xFCE4EC,0x4CAF50],[-26,16,0xE0F7FA,0xFF9800],[16,22,0xFFF8E1,0xF44336]]
+.forEach(([x,z,w,r])=>smallHouse(x,z,w,r));
+
+[[-11,-9],[-13,3],[-9,11],[9,-9],[11,3],[13,11],[-36,-11],[-41,6],[-39,21],
+ [31,-6],[36,11],[29,19],[-19,-26],[19,-31],[6,16],[-6,19],[40,-10],[45,5]]
+.forEach(([x,z])=>tree(x,z,0.8+Math.random()*0.5));
+
+const cc=[0xFF8A65,0xA5D6A7,0x90CAF9,0xCE93D8,0xFFCC80,0x80DEEA];
+[[-6,-10],[6,-10],[-4,-12],[8,-14],[4,-8],[-16,-6],[16,-6],[-21,1],[21,1],
+ [-11,6],[11,6],[-6,11],[6,11],[-9,-4],[9,-4],[0,-7],[0,-16]]
+.forEach(([x,z],i)=>person(x,z,cc[i%cc.length]));
+
+[[-20,-13],[21,-8],[-30,-3],[-15,4],[22,9],[-25,19],[17,24],[-9,-19],[9,-16]]
+.forEach(([x,z],i)=>{balloon(x,5+Math.random()*2,z,i);balloon(x+0.9,4.5+Math.random()*2,z+0.6,i+1);});
+
+for(let zi=-45;zi<=15;zi+=6){sph(0.22,0xFFEB3B,-4,2.8,zi,0xFFEB3B);sph(0.22,0xFF4081,4,2.8,zi,0xFF4081);}
+for(let xi=-45;xi<=45;xi+=6){sph(0.22,0x00E5FF,xi,2.8,3.5,0x00E5FF);sph(0.22,0x76FF03,xi,2.8,-3.5,0x76FF03);}
+
+// OYUNCU
+const player={x:0,y:1.7,z:8,vx:0,vy:0,vz:0,yaw:0,pitch:0,onGround:false,speed:0.1,jumpStrength:0.18};
+const GRAVITY=-0.012,GROUND_Y=1.7,PLAYER_R=0.45;
+
+function resolveCollision(){
+  for(const c of colliders){
+    const mg=PLAYER_R;
+    if(player.x>c.minX-mg&&player.x<c.maxX+mg&&player.z>c.minZ-mg&&player.z<c.maxZ+mg){
+      const oL=player.x-(c.minX-mg),oR=(c.maxX+mg)-player.x;
+      const oF=player.z-(c.minZ-mg),oB=(c.maxZ+mg)-player.z;
+      const mn=Math.min(oL,oR,oF,oB);
+      if(mn===oL){player.x=c.minX-mg;player.vx=0;}
+      else if(mn===oR){player.x=c.maxX+mg;player.vx=0;}
+      else if(mn===oF){player.z=c.minZ-mg;player.vz=0;}
+      else{player.z=c.maxZ+mg;player.vz=0;}
+    }
+  }
+}
+
+// JOYSTİCK
+const jZone=document.getElementById('joystick-zone');
+const jKnob=document.getElementById('joystick-knob');
+const joy={dx:0,dy:0,active:false,id:null};
+const JR=41;
+jZone.addEventListener('touchstart',e=>{e.preventDefault();joy.active=true;joy.id=e.changedTouches[0].identifier;},{passive:false});
+jZone.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier!==joy.id)continue;
+    const r=jZone.getBoundingClientRect();
+    let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);
+    const len=Math.sqrt(dx*dx+dy*dy);
+    if(len>JR){dx*=JR/len;dy*=JR/len;}
+    joy.dx=dx/JR;joy.dy=dy/JR;
+    jKnob.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  }
+},{passive:false});
+const resetJoy=()=>{joy.active=false;joy.dx=0;joy.dy=0;jKnob.style.transform='translate(-50%,-50%)';};
+jZone.addEventListener('touchend',resetJoy);
+jZone.addEventListener('touchcancel',resetJoy);
+
+// ZIPLAMA
+const jumpBtn=document.getElementById('jump-btn');
+jumpBtn.addEventListener('touchstart',e=>{e.preventDefault();doJump();},{passive:false});
+jumpBtn.addEventListener('mousedown',doJump);
+function doJump(){if(player.onGround){player.vy=player.jumpStrength;player.onGround=false;}}
+
+// BAKIŞ (sağ taraf sürükleme)
+const lookZone=document.getElementById('look-zone');
+let lookTouch=null,lookLast={x:0,y:0};
+lookZone.addEventListener('touchstart',e=>{e.preventDefault();if(!lookTouch){lookTouch=e.changedTouches[0].identifier;lookLast={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY};}},{passive:false});
+lookZone.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier!==lookTouch)continue;
+    const dx=t.clientX-lookLast.x,dy=t.clientY-lookLast.y;
+    player.yaw-=dx*0.004;
+    player.pitch=Math.max(-1.1,Math.min(0.9,player.pitch-dy*0.004));
+    lookLast={x:t.clientX,y:t.clientY};
+  }
+},{passive:false});
+lookZone.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(t.identifier===lookTouch)lookTouch=null;});
+lookZone.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)if(t.identifier===lookTouch)lookTouch=null;});
+canvas.addEventListener('click',()=>canvas.requestPointerLock&&canvas.requestPointerLock());
+document.addEventListener('mousemove',e=>{
+  if(!document.pointerLockElement)return;
+  player.yaw-=e.movementX*0.002;
+  player.pitch=Math.max(-1.1,Math.min(0.9,player.pitch-e.movementY*0.002));
+});
+const keys={};
+window.addEventListener('keydown',e=>keys[e.code]=true);
+window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('keydown',e=>{if(e.code==='Space')doJump();});
+
+// DİYALOG
+const dialog=document.getElementById('dialog');
+const dialogText=document.getElementById('dialog-text');
+const hint=document.getElementById('hint');
+let dialogOpen=false,msgIdx=0;
+const msgs=[
+  'Sizde mi doğum günü partisine geldiniz? 🎉<br>Umarım Şevval ve Yağız değilsinizdir!<br>Sürpriz bozulur! 🤫',
+  'Bu parti onlar için hazırlandı...<br>Ama siz kim olduğunuzu söylemediniz! 😄<br>Çabuk içeri girebilirsiniz!',
+  'Yılda bir gelir bu gün! 🎂<br>Yağız ve Şevval çok şanslı, herkesi bekliyoruz! 🥳',
+];
+document.getElementById('dialog-close').addEventListener('click',()=>{dialog.style.display='none';dialogOpen=false;});
+
+// KONFETİ
+const cfCols=['#FF4081','#FFD700','#7C4DFF','#00BCD4','#FF6D00','#4CAF50','#F44336'];
+function spawnConfetti(){
+  for(let i=0;i<18;i++){
+    const el=document.createElement('div');el.className='cf';
+    el.style.cssText=`left:${Math.random()*100}vw;width:${7+Math.random()*9}px;height:${7+Math.random()*9}px;background:${cfCols[i%cfCols.length]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*2}s;opacity:${0.7+Math.random()*0.3}`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),7000);
+  }
+}
+spawnConfetti();setInterval(spawnConfetti,5000);
+
+// ANA DÖNGÜ
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);
+  t+=0.016;
+  const sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
+  let mx=0,mz=0;
+  // JOYSTİCK - yukarı=ileri, aşağı=geri
+  if(joy.active){mx+=joy.dx;mz+=joy.dy;}
+  if(keys['KeyW']||keys['ArrowUp'])   mz+=1;
+  if(keys['KeyS']||keys['ArrowDown']) mz-=1;
+  if(keys['KeyA']||keys['ArrowLeft']) mx-=1;
+  if(keys['KeyD']||keys['ArrowRight'])mx+=1;
+  const mlen=Math.sqrt(mx*mx+mz*mz);
+  if(mlen>1){mx/=mlen;mz/=mlen;}
+  player.vx=(cos*mx+sin*mz)*player.speed*1.6;
+  player.vz=(-sin*mx+cos*mz)*player.speed*1.6;
+  player.vy+=GRAVITY;
+  player.x+=player.vx;
+  player.z+=player.vz;
+  resolveCollision();
+  player.y+=player.vy;
+  if(player.y<=GROUND_Y){player.y=GROUND_Y;player.vy=0;player.onGround=true;}
+  else player.onGround=false;
+  player.x=Math.max(-90,Math.min(90,player.x));
+  player.z=Math.max(-90,Math.min(90,player.z));
+  cam.position.set(player.x,player.y,player.z);
+  cam.rotation.order='YXZ';
+  cam.rotation.y=player.yaw;
+  cam.rotation.x=player.pitch;
+  const ndx=player.x-NPC_POS.x,ndz=player.z-NPC_POS.z;
+  const ndist=Math.sqrt(ndx*ndx+ndz*ndz);
+  if(!dialogOpen){
+    hint.style.display=ndist<3.5?'block':'none';
+    if(ndist<2.2){hint.style.display='none';dialogText.innerHTML=msgs[msgIdx%msgs.length];msgIdx++;dialog.style.display='block';dialogOpen=true;}
+  }
+  scene.children.forEach(child=>{
+    if(child.isMesh&&child.geometry?.type==='SphereGeometry'&&child.geometry.parameters?.radius===0.42)
+      child.position.y+=Math.sin(t*1.8+child.position.x*0.7)*0.003;
+  });
+  renderer.render(scene,cam);
+}
+window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+animate();
+</script>
+</body>
+</html>
